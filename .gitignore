@@ -6,3 +6,5 @@ source-from-zip/
 .vercel
 .agents/
 skills-lock.json
+.playwright-cli/
+*-homepage-*.png
