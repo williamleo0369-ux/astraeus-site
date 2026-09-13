@@ -2046,6 +2046,17 @@ img {
     color: var(--text-secondary);
 }
 
+.cart-item-body { min-width: 0; }
+.cart-item-body strong { overflow-wrap: anywhere; }
+.cart-item-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+.cart-quantity { display: grid; grid-template-columns: 36px 36px 36px; align-items: center; border: 1px solid var(--line-subtle); }
+.cart-quantity button { width: 36px; height: 36px; font-size: 18px; text-align: center; letter-spacing: 0; }
+.cart-quantity output { text-align: center; font-family: var(--font-sans); font-size: 13px; }
+.cart-quantity button:hover:not(:disabled) { background: var(--bg-paper); }
+.cart-quantity button:disabled, .cart-checkout:disabled { opacity: 0.4; cursor: not-allowed; }
+.cart-item-body button:focus-visible { outline: 2px solid var(--text-secondary); outline-offset: 3px; }
+.cart-item-body .cart-line-total { color: var(--text-primary); letter-spacing: 0; }
+
 .cart-empty span {
     font-family: var(--font-sans);
     font-size: 0.65rem;

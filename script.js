@@ -738,8 +738,15 @@ function initCart() {
         itemsContainer.dataset.cartReady = 'true';
         itemsContainer.addEventListener('click', (event) => {
             const removeButton = event.target.closest('[data-remove-cart]');
-            if (!removeButton) return;
-            removeCartItem(removeButton.dataset.removeCart);
+            if (removeButton) return removeCartItem(removeButton.dataset.removeCart);
+            const quantityButton = event.target.closest('[data-cart-step]');
+            if (!quantityButton) return;
+            const cart = getCart();
+            const item = cart.find(item => item.id === quantityButton.dataset.product);
+            if (!item) return;
+            item.quantity = Math.max(1, Math.min(10, item.quantity + Number(quantityButton.dataset.cartStep)));
+            saveCart(cart);
+            itemsContainer.querySelector(`[data-product="${item.id}"][data-cart-step="${quantityButton.dataset.cartStep}"]:not(:disabled)`)?.focus();
         });
     }
 
@@ -749,7 +756,16 @@ function initCart() {
 
 function getCart() {
     try {
-        return JSON.parse(localStorage.getItem(CART_STORAGE_KEY)) || [];
+        const stored = JSON.parse(localStorage.getItem(CART_STORAGE_KEY));
+        if (!Array.isArray(stored)) return [];
+        const quantities = new Map();
+        for (const item of stored) {
+            if (!item || !Object.hasOwn(productData, item.id)) continue;
+            const quantity = Number(item.quantity);
+            if (!Number.isInteger(quantity) || quantity < 1) continue;
+            quantities.set(item.id, Math.min(10, (quantities.get(item.id) || 0) + quantity));
+        }
+        return Array.from(quantities, ([id, quantity]) => ({ id, quantity }));
     } catch (error) {
         return [];
     }
@@ -773,7 +789,7 @@ function addProductToCart(productId) {
     const cart = getCart();
     const existing = cart.find(item => item.id === productId);
     if (existing) {
-        existing.quantity += 1;
+        existing.quantity = Math.min(10, existing.quantity + 1);
     } else {
         cart.push({ id: productId, quantity: 1 });
     }
@@ -900,11 +916,12 @@ function renderCart() {
     const cartNote = document.querySelector('.cart-summary .cart-note');
 
     if (!itemsContainer || !empty || !total) return;
+    if (checkoutButton) checkoutButton.disabled = !cart.length;
 
     if (!cart.length) {
         itemsContainer.innerHTML = '';
         empty.style.display = 'block';
-        total.textContent = 'Upon inquiry';
+        total.textContent = formatCurrency(0, 'USD');
         if (checkoutButton) checkoutButton.textContent = getCartCheckoutLabel(cart);
         if (cartNote) cartNote.textContent = '结账金额为所选作品价格；目的地关税、税费或特殊配送费用可能另行产生。';
         return;
@@ -921,7 +938,15 @@ function renderCart() {
                 <div class="cart-item-body">
                     <span>${escapeHtml(product.ref)}</span>
                     <strong>${escapeHtml(product.name)}</strong>
-                    <small>${escapeHtml(formatProductPrice(product))} · Qty ${escapeHtml(item.quantity)}</small>
+                    <small>${escapeHtml(formatProductPrice(product))}${product.price ? ' USD / 件' : ''}</small>
+                    <div class="cart-item-actions">
+                        <div class="cart-quantity" role="group" aria-label="${escapeAttribute(product.name)} 数量">
+                            <button type="button" data-product="${escapeAttribute(item.id)}" data-cart-step="-1" aria-label="减少数量" title="减少数量" ${item.quantity <= 1 ? 'disabled' : ''}>−</button>
+                            <output aria-live="polite">${item.quantity}</output>
+                            <button type="button" data-product="${escapeAttribute(item.id)}" data-cart-step="1" aria-label="增加数量" title="增加数量（最多 10 件）" ${item.quantity >= 10 ? 'disabled' : ''}>+</button>
+                        </div>
+                        <small class="cart-line-total">${product.price ? escapeHtml(formatCurrency(product.price * item.quantity, 'USD')) : '待报价'}</small>
+                    </div>
                     <button type="button" data-remove-cart="${escapeAttribute(item.id)}">Remove · 删除</button>
                 </div>
             </div>
