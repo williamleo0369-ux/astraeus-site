@@ -849,6 +849,40 @@ function initProductDetailPage() {
     if (image) {
         image.src = product.image;
         image.alt = product.name;
+        const thumbs = document.getElementById('detailThumbnails');
+        if (thumbs) {
+            const sources = [product.image, `imgs/wearing/${productId}.webp`];
+            let active = 0;
+            const select = (index) => {
+                active = (index + sources.length) % sources.length;
+                image.src = sources[active];
+                image.alt = `${product.name} - ${active ? 'Wearing view' : 'Product view'}`;
+                thumbs.querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === active)));
+            };
+            sources.forEach((src, i) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.setAttribute('aria-label', i ? 'Wearing view' : 'Product view');
+                button.setAttribute('aria-pressed', String(i === 0));
+                const thumb = document.createElement('img');
+                thumb.src = src;
+                thumb.alt = '';
+                thumb.loading = 'lazy';
+                button.append(thumb);
+                button.addEventListener('click', () => select(i));
+                thumbs.append(button);
+            });
+            let start = null;
+            image.addEventListener('touchstart', e => { start = e.touches[0]; }, { passive: true });
+            image.addEventListener('touchend', e => {
+                if (!start) return;
+                const dx = e.changedTouches[0].clientX - start.clientX;
+                const dy = e.changedTouches[0].clientY - start.clientY;
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) select(active + (dx < 0 ? 1 : -1));
+                start = null;
+            }, { passive: true });
+            image.addEventListener('error', () => { if (active) select(0); });
+        }
     }
     if (ref) ref.textContent = product.ref;
     if (galleryRef) galleryRef.textContent = product.ref;
