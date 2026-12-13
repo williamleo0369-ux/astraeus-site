@@ -1149,6 +1149,27 @@ img {
     transform: translateX(55%) rotate(0.001deg);
 }
 
+.product-wearing-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: var(--bg-pure);
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .product-card:hover .product-wearing-preview.is-loaded { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-wearing-preview { transition: none; }
+}
+
 .product-info {
     text-align: center;
 }

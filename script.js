@@ -719,6 +719,8 @@ function initProductCommerceCards() {
         if (!match) return;
 
         const product = productData[match[1]];
+        const imageWrap = card.querySelector('.product-image-wrap');
+        if (product && imageWrap) initWearingPreview(card, imageWrap, match[1]);
         const info = card.querySelector('.product-info');
         if (!product || !info || info.querySelector('.product-commerce')) return;
 
@@ -730,6 +732,26 @@ function initProductCommerceCards() {
         `;
         info.appendChild(commerce);
     });
+}
+
+function initWearingPreview(card, imageWrap, productId) {
+    const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const loadPreview = (event) => {
+        if (!hover.matches || event.pointerType === 'touch') return;
+        card.removeEventListener('pointerenter', loadPreview);
+
+        const preview = document.createElement('img');
+        preview.className = 'product-wearing-preview';
+        preview.alt = '';
+        preview.addEventListener('load', () => preview.classList.add('is-loaded'), { once: true });
+        preview.addEventListener('error', () => {
+            preview.remove();
+            card.addEventListener('pointerenter', loadPreview);
+        }, { once: true });
+        imageWrap.appendChild(preview);
+        preview.src = `imgs/wearing/${productId}.webp`;
+    };
+    card.addEventListener('pointerenter', loadPreview);
 }
 
 function initCart() {
