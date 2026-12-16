@@ -309,6 +309,101 @@ const productData = {
             { value: '0.005', unit: 'mm 加工公差' }
         ]
     },
+    'zodiac-meridian': {
+        ref: 'REF. GE-2026-01',
+        name: 'Zodiac Meridian Hoops',
+        nameCn: '黄道刻度耳圈',
+        image: 'imgs/earwear/zodiac-meridian.webp',
+        inquiryOnly: true,
+        referencePrice: 2800,
+        stockStatus: 'By inquiry',
+        leadTime: 'Confirmed on request',
+        fulfillment: 'Sold as a pair',
+        specs: [
+            { label: 'METAL DESIGN SPEC', value: '18K yellow gold (Au750)' },
+            { label: 'TARGET METAL WEIGHT / PAIR', value: '5.5 g including findings, excluding stones' },
+            { label: 'DESIGN SIZE / EARRING', value: '15–16 mm outer diameter; 4–4.5 mm face width' },
+            { label: 'STONE DESIGN SPEC', value: '1 x Diameter 1.5 mm round brilliant diamond per earring (design target); flush set' },
+            { label: 'FINISH & CONSTRUCTION', value: 'Brushed zodiac panels, dotted borders, hinged closure' }
+        ],
+        deterministic: []
+    },
+    'solar-aperture': {
+        ref: 'REF. GE-2026-02',
+        name: 'Solar Aperture Studs',
+        nameCn: '日晷方印耳钉',
+        image: 'imgs/earwear/solar-aperture.webp',
+        inquiryOnly: true,
+        referencePrice: 1600,
+        stockStatus: 'By inquiry',
+        leadTime: 'Confirmed on request',
+        fulfillment: 'Sold as a pair',
+        specs: [
+            { label: 'METAL DESIGN SPEC', value: '18K yellow gold (Au750)' },
+            { label: 'TARGET METAL WEIGHT / PAIR', value: '2.3 g including findings, excluding stones' },
+            { label: 'DESIGN SIZE / EARRING', value: 'Approx. 7 x 7 mm' },
+            { label: 'STONE DESIGN SPEC', value: 'None' },
+            { label: 'FINISH & CONSTRUCTION', value: 'Brushed rounded square, recessed gold center, butterfly back' }
+        ],
+        deterministic: []
+    },
+    'lunar-almanac': {
+        ref: 'REF. GE-2026-03',
+        name: 'Lunar Almanac Studs',
+        nameCn: '月相星历耳钉',
+        image: 'imgs/earwear/lunar-almanac.webp',
+        inquiryOnly: true,
+        referencePrice: 2200,
+        stockStatus: 'By inquiry',
+        leadTime: 'Confirmed on request',
+        fulfillment: 'Sold as a pair',
+        specs: [
+            { label: 'METAL DESIGN SPEC', value: '18K yellow gold (Au750)' },
+            { label: 'TARGET METAL WEIGHT / PAIR', value: '3.2 g including findings, excluding stones' },
+            { label: 'DESIGN SIZE / EARRING', value: 'Diameter 9–10 mm' },
+            { label: 'STONE DESIGN SPEC', value: 'None' },
+            { label: 'FINISH & CONSTRUCTION', value: 'Lunar phase relief, radial divisions, dotted rim, butterfly back' }
+        ],
+        deterministic: []
+    },
+    'gilded-acanthus': {
+        ref: 'REF. GE-2026-04',
+        name: 'Gilded Acanthus Studs',
+        nameCn: '金莨叶浮雕耳钉',
+        image: 'imgs/earwear/gilded-acanthus.webp',
+        inquiryOnly: true,
+        referencePrice: 3800,
+        stockStatus: 'By inquiry',
+        leadTime: 'Confirmed on request',
+        fulfillment: 'Sold as a pair',
+        specs: [
+            { label: 'METAL DESIGN SPEC', value: '18K yellow gold (Au750)' },
+            { label: 'TARGET METAL WEIGHT / PAIR', value: '4.0 g including findings, excluding stones' },
+            { label: 'DESIGN SIZE / EARRING', value: 'Approx. 13 x 9 mm' },
+            { label: 'STONE DESIGN SPEC', value: 'Diameter 1.0–1.2 mm round brilliant diamonds; approx. 22–26 per earring, subject to final layout' },
+            { label: 'FINISH & CONSTRUCTION', value: 'Acanthus relief, single bead-set halo, butterfly back' }
+        ],
+        deterministic: []
+    },
+    'polaris-seal': {
+        ref: 'REF. GE-2026-05',
+        name: 'Polaris Seal Studs',
+        nameCn: '北辰星印耳钉',
+        image: 'imgs/earwear/polaris-seal.webp',
+        inquiryOnly: true,
+        referencePrice: 1850,
+        stockStatus: 'By inquiry',
+        leadTime: 'Confirmed on request',
+        fulfillment: 'Sold as a pair',
+        specs: [
+            { label: 'METAL DESIGN SPEC', value: '18K yellow gold (Au750)' },
+            { label: 'TARGET METAL WEIGHT / PAIR', value: '2.6 g including findings, excluding stones' },
+            { label: 'DESIGN SIZE / EARRING', value: '7.5–8 mm at widest point' },
+            { label: 'STONE DESIGN SPEC', value: 'None' },
+            { label: 'FINISH & CONSTRUCTION', value: 'Brushed hexagon, faceted eight-point star, butterfly back' }
+        ],
+        deterministic: []
+    },
     'inscription-ring': {
         ref: 'REF. IR-1919',
         name: 'Inner Inscription',
@@ -504,6 +599,7 @@ function openProductModal(productId) {
 
     const buyButton = document.querySelector('.modal-buy');
     if (buyButton) {
+        buyButton.hidden = Boolean(product.inquiryOnly);
         buyButton.disabled = false;
         buyButton.textContent = productRequiresQuote(product) ? 'ADD TO CART · 加入询价车' : 'ADD TO CART · 加入购物车';
     }
@@ -728,7 +824,7 @@ function initProductCommerceCards() {
         commerce.className = 'product-commerce';
         commerce.innerHTML = `
             <span>${formatProductPrice(product)}</span>
-            <em>${product.sellable ? 'AVAILABLE' : 'PRIVATE'}</em>
+            <em>${product.inquiryOnly ? 'BY INQUIRY' : product.sellable ? 'AVAILABLE' : 'PRIVATE'}</em>
         `;
         info.appendChild(commerce);
     });
@@ -856,6 +952,9 @@ function initProductDetailPage() {
 
     currentProductId = productId;
     document.title = `${product.name} | ASTRAEUS & CO.`;
+    if (product.inquiryOnly) {
+        detail.querySelectorAll('.detail-craft, .detail-purchase-flow, .detail-service-note').forEach(section => section.remove());
+    }
 
     const image = document.getElementById('detailImage');
     const ref = document.getElementById('detailRef');
@@ -936,7 +1035,9 @@ function initProductDetailPage() {
             </div>
         `).join('');
     }
-    if (buyButton) {
+    if (buyButton && product.inquiryOnly) {
+        buyButton.remove();
+    } else if (buyButton) {
         buyButton.disabled = false;
         buyButton.textContent = productRequiresQuote(product) ? 'ADD TO CART · 加入询价车' : 'ADD TO CART · 加入购物车';
         buyButton.onclick = () => addProductToCart(productId);
@@ -1564,6 +1665,7 @@ function createServiceReference() {
 }
 
 function formatProductPrice(product) {
+    if (product?.referencePrice) return `${formatCurrency(product.referencePrice, 'USD')} / pair (indicative)`;
     if (!product || !product.price) return 'Price upon inquiry';
     return formatCurrency(product.price, product.currency || 'USD');
 }
