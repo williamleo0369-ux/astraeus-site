@@ -201,18 +201,14 @@ const productData = {
         name: 'Celestial Origin',
         nameCn: '天球原点',
         image: 'imgs/1773755290030.png',
+        wearingImage: 'imgs/wearing/celestial-sphere-ring.webp',
         specs: [
             { label: 'METAL', value: '22K Yellow Gold' },
-            { label: 'WEIGHT', value: '18.2g' },
-            { label: 'SPHERE', value: 'Rotating 12mm' },
-            { label: 'MOTIF', value: 'Armillary Sphere' },
+            { label: 'FORM', value: 'Rectangular bar ring' },
+            { label: 'DETAIL', value: 'Brushed face with central groove and inner engraving' },
             { label: 'EDITION', value: 'Limited 24' }
         ],
-        deterministic: [
-            { value: '360°', unit: '旋转自由度' },
-            { value: '23.5°', unit: '黄道倾角' },
-            { value: '0.008', unit: 'mm 加工公差' }
-        ]
+        deterministic: []
     },
     'balance-pendant': {
         ref: 'REF. BP-2026',
@@ -599,7 +595,6 @@ function openProductModal(productId) {
 
     const buyButton = document.querySelector('.modal-buy');
     if (buyButton) {
-        buyButton.hidden = Boolean(product.inquiryOnly);
         buyButton.disabled = false;
         buyButton.textContent = productRequiresQuote(product) ? 'ADD TO CART · 加入询价车' : 'ADD TO CART · 加入购物车';
     }
@@ -816,7 +811,7 @@ function initProductCommerceCards() {
 
         const product = productData[match[1]];
         const imageWrap = card.querySelector('.product-image-wrap');
-        if (product && imageWrap) initWearingPreview(card, imageWrap, match[1]);
+        if (product && imageWrap) initWearingPreview(card, imageWrap, product.wearingImage || `imgs/wearing/${match[1]}.webp`);
         const info = card.querySelector('.product-info');
         if (!product || !info || info.querySelector('.product-commerce')) return;
 
@@ -830,7 +825,7 @@ function initProductCommerceCards() {
     });
 }
 
-function initWearingPreview(card, imageWrap, productId) {
+function initWearingPreview(card, imageWrap, src) {
     const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
     const loadPreview = (event) => {
         if (!hover.matches || event.pointerType === 'touch') return;
@@ -845,7 +840,7 @@ function initWearingPreview(card, imageWrap, productId) {
             card.addEventListener('pointerenter', loadPreview);
         }, { once: true });
         imageWrap.appendChild(preview);
-        preview.src = `imgs/wearing/${productId}.webp`;
+        preview.src = src;
     };
     card.addEventListener('pointerenter', loadPreview);
 }
@@ -917,7 +912,7 @@ function addProductToCart(productId) {
 }
 
 function productRequiresQuote(product) {
-    return !product || !product.price;
+    return !product || product.inquiryOnly || !product.price;
 }
 
 function cartRequiresQuote(cart = getCart()) {
@@ -952,8 +947,9 @@ function initProductDetailPage() {
 
     currentProductId = productId;
     document.title = `${product.name} | ASTRAEUS & CO.`;
+    if (!product.deterministic.length) detail.querySelector('.detail-craft')?.remove();
     if (product.inquiryOnly) {
-        detail.querySelectorAll('.detail-craft, .detail-purchase-flow, .detail-service-note').forEach(section => section.remove());
+        detail.querySelectorAll('.detail-purchase-flow, .detail-service-note').forEach(section => section.remove());
     }
 
     const image = document.getElementById('detailImage');
@@ -972,7 +968,7 @@ function initProductDetailPage() {
         image.alt = product.name;
         const thumbs = document.getElementById('detailThumbnails');
         if (thumbs) {
-            const sources = [product.image, `imgs/wearing/${productId}.webp`];
+            const sources = [product.image, product.wearingImage || `imgs/wearing/${productId}.webp`];
             let active = 0;
             const select = (index) => {
                 active = (index + sources.length) % sources.length;
@@ -1035,9 +1031,7 @@ function initProductDetailPage() {
             </div>
         `).join('');
     }
-    if (buyButton && product.inquiryOnly) {
-        buyButton.remove();
-    } else if (buyButton) {
+    if (buyButton) {
         buyButton.disabled = false;
         buyButton.textContent = productRequiresQuote(product) ? 'ADD TO CART · 加入询价车' : 'ADD TO CART · 加入购物车';
         buyButton.onclick = () => addProductToCart(productId);
